@@ -3,9 +3,19 @@ import tailwindcss from "@tailwindcss/vite";
 import { nitro } from "nitro/vite";
 import { defineConfig } from "vite";
 
+const basePath = Bun.env.VITE_BASE_PATH || "/";
+
 export default defineConfig({
-  plugins: [solidStart(),
-    nitro(),
-    tailwindcss()
-  ]
+  base: basePath,
+  plugins: [
+    solidStart(),
+    nitro({
+      preset: "github_pages",
+      baseURL: basePath,
+      prerender: {
+        routes: ["/"],
+      },
+    }),
+    tailwindcss(),
+  ],
 });
