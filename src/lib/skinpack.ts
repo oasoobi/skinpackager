@@ -194,12 +194,18 @@ export async function exportSkinPack(pack: SkinPack): Promise<void> {
   entries.push({ path: "texts/ja_JP.lang", data: encoder.encode(langContent) });
   entries.push({ path: "texts/languages.json", data: encoder.encode(JSON.stringify(["en_US", "ja_JP"])) });
 
+  const hasCustomOrCape = pack.skins.some(
+    (s) => s.type === "custom" || s.type.endsWith("cape") || !!s.cape,
+  );
+  const ext = hasCustomOrCape ? "zip" : "mcpack";
   const zipBytes = createZip(entries);
-  const blob = new Blob([new Uint8Array(zipBytes)], { type: "application/octet-stream" });
+  const blob = new Blob([new Uint8Array(zipBytes)], {
+    type: hasCustomOrCape ? "application/zip" : "application/octet-stream",
+  });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `${packKey}.mcpack`;
+  a.download = `${packKey}.${ext}`;
   document.body.appendChild(a);
   a.click();
   a.remove();
